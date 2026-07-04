@@ -1,0 +1,35 @@
+name: 녹음기록 자동 분류
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 코드 가져오기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 필요한 패키지 설치
+        run: pip install requests
+
+      - name: 자동화 스크립트 실행
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python notion_claude_automation.py
+
+      - name: 실행 로그 저장 (실패 시에도 확인 가능)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: automation-log
+          path: automation.log
+          retention-days: 7
